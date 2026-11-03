@@ -30,6 +30,20 @@ if [ -d "${RUNNER_HOME}/.gemini/antigravity/brain" ]; then
     find "${RUNNER_HOME}/.gemini/antigravity/brain" -mindepth 1 -maxdepth 2 -mtime +7 -exec rm -rf {} + 2>/dev/null || true
 fi
 
+# 1b. Clean current agy CLI data (antigravity-cli) older than 7 days.
+# brain/<session-id>/ dirs, conversations/<session-id>.db files and cli logs.
+# Note: conversation_summaries.db / jetbox_summaries_proto.pb directly under
+# antigravity-cli/ are index files in active use and are NOT cleaned here.
+if [ -d "${RUNNER_HOME}/.gemini/antigravity-cli/brain" ]; then
+    find "${RUNNER_HOME}/.gemini/antigravity-cli/brain" -mindepth 1 -maxdepth 1 -mtime +7 -exec rm -rf {} + 2>/dev/null || true
+fi
+if [ -d "${RUNNER_HOME}/.gemini/antigravity-cli/conversations" ]; then
+    find "${RUNNER_HOME}/.gemini/antigravity-cli/conversations" -mindepth 1 -maxdepth 1 -type f -mtime +7 -delete 2>/dev/null || true
+fi
+if [ -d "${RUNNER_HOME}/.gemini/antigravity-cli/log" ]; then
+    find "${RUNNER_HOME}/.gemini/antigravity-cli/log" -mindepth 1 -maxdepth 1 -type f -mtime +7 -delete 2>/dev/null || true
+fi
+
 # 2. Clean temporary files in runner work directories older than 3 days
 find "${RUNNER_HOME}" -maxdepth 3 -type d -name "_work" -exec find {} -type f -mtime +3 -delete 2>/dev/null \; || true
 
