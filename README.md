@@ -23,7 +23,7 @@ flowchart TD
             IAP["Cloud IAP (SSH ポート 22 外部開放なし)"]
             RUN1["actions-runner (tool-survey-report)"]
             RUN2["actions-runner (amazon-product-article)"]
-            AGY["Antigravity CLI (agy 1.4.10 固定)"]
+            AGY["Antigravity CLI (agy 1.5.0 固定)"]
             CRON["日次ディスクメンテナンスタスク (3:00 AM)"]
             GH["GitHub CLI (gh)"]
         end
@@ -56,7 +56,7 @@ flowchart TD
   - ポート 22 番の外部インターネット開放は行わず、**Google Cloud Identity-Aware Proxy (Cloud IAP)** 経由でのみ安全にアクセス。ファイアウォールルールも自動検出・自動作成。
 - ⚡ **CPU 命令セット ゲート検証（PCLMULQDQ チェック）**:
   - `agy` バイナリが SIGILL（不正命令例外）で異常終了する既報に対処。セットアップ冒頭で `/proc/cpuinfo` の `pclmulqdq` 命令有無を自動判定。
-- 🧠 **Antigravity CLI (`agy`) 1.4.10 固定 & 実行環境の標準化**:
+- 🧠 **Antigravity CLI (`agy`) 1.5.0 固定 & 実行環境の標準化**:
   - `AGY_CLI_DISABLE_AUTO_UPDATE=true` による意図しない自動更新の抑止。
   - ダミー `SSH_CONNECTION` を export し、OAuth ファイルトークンモードを確実に利用。
   - `settings.json` の permissions プリセット設定。
@@ -104,7 +104,7 @@ antigravity-on-gcp/
     └── vm/                   # VM 内実行スクリプト群
         ├── 00-check-cpu.sh   # PCLMULQDQ 命令ゲート検証
         ├── 01-setup-os.sh    # Swap 2GB, OS 更新, 自動更新有効化
-        ├── 02-setup-node-agy.sh # Node.js LTS, agy 1.4.10 固定インストール
+        ├── 02-setup-node-agy.sh # Node.js LTS, agy 1.5.0 固定インストール
         ├── 03-setup-gh.sh    # GitHub CLI (gh) インストール
         ├── 04-setup-runner.sh # actions-runner インストール & systemd 登録
         ├── 05-setup-maintenance.sh # ディスク容量監視・定期削除 cron
@@ -173,7 +173,7 @@ Select an option [1-8 / q]:
 1. スクリプト群を VM の `/tmp/vm-scripts` に転送。
 2. **CPU ゲートチェック (00)**: `pclmulqdq` 命令の有無を確認。
 3. **OS・Swap 構成 (01)**: 2GB Swap 作成、OS パッケージ更新。
-4. **Node.js & agy 導入 (02)**: Node.js 22 LTS、agy 1.4.10 固定、runner 専用ユーザー作成。
+4. **Node.js & agy 導入 (02)**: Node.js 22 LTS、agy 1.5.0 固定、runner 専用ユーザー作成。
 5. **GitHub CLI 導入 (03)**: `gh` CLI のセットアップ。
 6. **定期メンテ cron 導入 (05)**: ディスク容量枯渇防止のクリーンアップスクリプトを登録。
 7. **GitHub Runner 登録 (04)**:
