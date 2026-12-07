@@ -83,7 +83,7 @@ def get_config() -> Dict[str, str]:
         "GCP_IMAGE_PROJECT": "ubuntu-os-cloud",
         "RUNNER_USER": "runner",
         "SWAP_SIZE_GB": "2",
-        "AGY_VERSION": "1.5.0",
+        "AGY_VERSION": "1.5.25",
         "AGY_CLI_DISABLE_AUTO_UPDATE": "true",
         "TARGET_REPOS": "aegisfleet/tool-survey-report,aegisfleet/amazon-product-article",
     }
@@ -195,10 +195,10 @@ def cmd_setup(cfg: Dict[str, str]) -> None:
     gcp_ssh.ssh_command(instance, project, zone, command=f'{env_vars} sudo -E bash $(f="/tmp/vm-scripts/01-setup-os.sh"; [ -f "$f" ] && echo "$f" || echo "/tmp/vm-scripts/vm/01-setup-os.sh")')
 
     # 5. Node.js & agy setup
-    print(f"\n[*] Executing [02] Node.js & Antigravity CLI ({cfg.get('AGY_VERSION', '1.5.0')})...")
+    print(f"\n[*] Executing [02] Node.js & Antigravity CLI ({cfg.get('AGY_VERSION', '1.5.25')})...")
     agy_env = (
         f"RUNNER_USER={cfg.get('RUNNER_USER', 'runner')} "
-        f"AGY_VERSION={cfg.get('AGY_VERSION', '1.5.0')} "
+        f"AGY_VERSION={cfg.get('AGY_VERSION', '1.5.25')} "
         f"AGY_CLI_DISABLE_AUTO_UPDATE={cfg.get('AGY_CLI_DISABLE_AUTO_UPDATE', 'true')}"
     )
     gcp_ssh.ssh_command(instance, project, zone, command=f'{agy_env} sudo -E bash $(f="/tmp/vm-scripts/02-setup-node-agy.sh"; [ -f "$f" ] && echo "$f" || echo "/tmp/vm-scripts/vm/02-setup-node-agy.sh")')
