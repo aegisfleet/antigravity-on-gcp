@@ -96,6 +96,7 @@ def create_instance(
     boot_disk_type: str = "pd-standard",
     image_family: str = "ubuntu-2404-lts-amd64",
     image_project: str = "ubuntu-os-cloud",
+    network_tier: str = "STANDARD",
 ) -> None:
     """Create an e2-micro Compute Engine instance."""
     existing = get_instance_info(instance_name, project_id, zone)
@@ -112,6 +113,7 @@ def create_instance(
     print(f"    - Machine Type: {machine_type} (Always Free eligible)")
     print(f"    - Boot Disk:    {boot_disk_size} ({boot_disk_type})")
     print(f"    - OS Image:     {image_family} ({image_project})")
+    print(f"    - Network Tier: {network_tier} (200GB/month free egress)")
 
     cmd = [
         "compute", "instances", "create", instance_name,
@@ -122,6 +124,7 @@ def create_instance(
         f"--boot-disk-type={boot_disk_type}",
         f"--image-family={image_family}",
         f"--image-project={image_project}",
+        f"--network-tier={network_tier}",
         "--tags=iap-ssh",
         "--metadata=enable-oslogin=FALSE",
     ]

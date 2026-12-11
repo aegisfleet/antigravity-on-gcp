@@ -51,6 +51,7 @@ flowchart TD
 
 - 💰 **GCP Always Free 枠の完全活用**:
   - `e2-micro`（us-west1 / us-central1 / us-east1）、標準永続ディスク 30GB で月額基本コスト 0 円で運用。
+  - ネットワークは **Standard Tier** を明示指定し、下り転送 **月200GBまで無料**（デフォルトの Premium Tier は無料枠が月1GBのみで、runner の送信量では超過課金が発生する）。なお外部 IPv4 アドレス料金（$0.005/時）は Tier によらず別途かかる。
   - RAM 1GB 環境でも安定動作するよう **2GB Swap** を自動構成し、`vm.swappiness=20` にチューニング。
 - 🛡 **インバウンドポート全遮断 & Cloud IAP トンネル**:
   - ポート 22 番の外部インターネット開放は行わず、**Google Cloud Identity-Aware Proxy (Cloud IAP)** 経由でのみ安全にアクセス。ファイアウォールルールも自動検出・自動作成。
@@ -166,7 +167,7 @@ Select an option [1-8 / q]:
 #### Step 1: VM のプロビジョニング
 メニュー `1`（または `python manager.py provision`）を選択。
 - IAP 用ファイアウォールルール（`allow-ssh-ingress-from-iap`）を確認・作成。
-- `e2-micro`、30GB 標準永続ディスク、Ubuntu 24.04 LTS の VM を作成。
+- `e2-micro`、30GB 標準永続ディスク、Ubuntu 24.04 LTS、ネットワーク Standard Tier の VM を作成。
 
 #### Step 2: 全体セットアップ
 メニュー `2`（または `python manager.py setup`）を選択。
@@ -275,6 +276,12 @@ runner ユーザー上でモデルやクォータを確認できます。
 sudo -i -u runner
 agy models
 ```
+
+### 5. 既存 VM のネットワーク Tier 切り替え（Premium → Standard）
+Premium Tier で作成済みの VM は、アクセス設定を付け替えることで Standard Tier（下り月200GB無料）に切り替えられます。2026-12-11 に実機で検証済みです。
+- runner が両方とも idle（`busy=false`）なのを確認してから実施する。
+- `deleteAccessConfig` → `addAccessConfig`（`networkTier: STANDARD`）の順に実行する。エフェメラル IP は変わる。
+- 切り替え中は runner が一時的に offline になるが、数分で自動再接続し online に戻る（サービス再起動は不要）。
 
 ---
 
